@@ -456,18 +456,34 @@ do
   -- Follow the OS light/dark appearance setting.
   -- On macOS this polls `defaults read -g AppleInterfaceStyle`.
   vim.pack.add { gh 'f-person/auto-dark-mode.nvim' }
-  require('auto-dark-mode').setup {
-    set_dark_mode = function()
-      vim.o.background = 'dark'
-      vim.cmd.colorscheme 'catppuccin'
-    end,
-    set_light_mode = function()
-      vim.o.background = 'light'
-      vim.cmd.colorscheme 'catppuccin'
-    end,
-    update_interval = 3000,
-    fallback = 'dark',
-  }
+
+  -- On Linux the plugin shells out to `dbus-send` and raises a hard error when
+  -- it is missing, which would abort the rest of this file. Android (Termux)
+  -- reports itself as Linux but has no D-Bus at all, and neither do bare
+  -- containers or SSH sessions, so only set the plugin up when it can work.
+  -- Everywhere else the colorscheme just keeps the flavour picked above.
+  --
+  -- WSL and OrbStack also report `Linux`, but the plugin queries the host
+  -- instead of D-Bus there, so they need no check.
+  local uname = vim.uv.os_uname()
+  local needs_dbus = uname.sysname == 'Linux'
+    and not uname.release:find('WSL', 1, true)
+    and not uname.release:find('orbstack', 1, true)
+
+  if not needs_dbus or vim.fn.executable 'dbus-send' == 1 then
+    require('auto-dark-mode').setup {
+      set_dark_mode = function()
+        vim.o.background = 'dark'
+        vim.cmd.colorscheme 'catppuccin'
+      end,
+      set_light_mode = function()
+        vim.o.background = 'light'
+        vim.cmd.colorscheme 'catppuccin'
+      end,
+      update_interval = 3000,
+      fallback = 'dark',
+    }
+  end
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
