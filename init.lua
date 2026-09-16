@@ -877,26 +877,47 @@ require('lazy').setup({
     },
   },
 
-  { -- You can easily change to a different colorscheme.
-    -- Change the name of the colorscheme plugin below, and then
-    -- change the command in the config to whatever the name of that colorscheme is.
+  { -- Catppuccin colorscheme: Macchiato for dark mode, Latte for light mode.
+    -- The active flavour follows `vim.o.background`, which auto-dark-mode.nvim
+    -- below keeps in sync with the OS appearance setting.
     --
     -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-    'folke/tokyonight.nvim',
+    'catppuccin/nvim',
+    name = 'catppuccin',
     priority = 1000, -- Make sure to load this before all the other start plugins.
     config = function()
-      ---@diagnostic disable-next-line: missing-fields
-      require('tokyonight').setup {
+      require('catppuccin').setup {
+        flavour = 'auto',
+        background = {
+          light = 'latte',
+          dark = 'macchiato',
+        },
         styles = {
-          comments = { italic = false }, -- Disable italics in comments
+          comments = {}, -- Disable italics in comments
         },
       }
 
       -- Load the colorscheme here.
-      -- Like many other themes, this one has different styles, and you could load
-      -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-      vim.cmd.colorscheme 'tokyonight-night'
+      vim.cmd.colorscheme 'catppuccin'
     end,
+  },
+
+  { -- Follow the OS light/dark appearance setting.
+    -- On macOS this polls `defaults read -g AppleInterfaceStyle`.
+    'f-person/auto-dark-mode.nvim',
+    priority = 999, -- Right after the colorscheme, so the correct flavour is applied at startup.
+    opts = {
+      set_dark_mode = function()
+        vim.o.background = 'dark'
+        vim.cmd.colorscheme 'catppuccin'
+      end,
+      set_light_mode = function()
+        vim.o.background = 'light'
+        vim.cmd.colorscheme 'catppuccin'
+      end,
+      update_interval = 3000,
+      fallback = 'dark',
+    },
   },
 
   -- Highlight todo, notes, etc in comments
