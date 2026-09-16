@@ -99,7 +99,7 @@ do
   vim.g.maplocalleader = ' '
 
   -- Set to true if you have a Nerd Font installed and selected in the terminal
-  vim.g.have_nerd_font = false
+  vim.g.have_nerd_font = true
 
   -- [[ Setting options ]]
   --  See `:help vim.o`
@@ -110,7 +110,7 @@ do
   vim.o.number = true
   -- You can also add relative line numbers, to help with jumping.
   --  Experiment for yourself to see if you like it!
-  -- vim.o.relativenumber = true
+  vim.o.relativenumber = true
 
   -- Enable mouse mode, can be useful for resizing splits for example!
   vim.o.mouse = 'a'
@@ -346,6 +346,9 @@ do
   vim.pack.add { gh 'NMAC427/guess-indent.nvim' }
   require('guess-indent').setup {}
 
+  -- Git wrapper: `:Git` / `:G` and friends. Needs no setup call.
+  vim.pack.add { gh 'tpope/vim-fugitive' }
+
   -- Here is a more advanced configuration example that passes options to `gitsigns.nvim`
   --
   -- See `:help gitsigns` to understand what each configuration key does.
@@ -418,23 +421,44 @@ do
   }
 
   -- [[ Colorscheme ]]
-  -- You can easily change to a different colorscheme.
-  -- Change the name of the colorscheme plugin below, and then
-  -- change the command under that to load whatever the name of that colorscheme is.
+  -- Catppuccin: the Macchiato flavour for dark mode, Latte for light mode.
+  --
+  -- `flavour = 'auto'` picks the flavour based on `vim.o.background`, which
+  -- auto-dark-mode.nvim (set up right below) keeps in sync with the OS setting.
   --
   -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-  vim.pack.add { gh 'folke/tokyonight.nvim' }
-  ---@diagnostic disable-next-line: missing-fields
-  require('tokyonight').setup {
+  -- `name` is needed because the repo is `catppuccin/nvim`, which would otherwise
+  -- land in a directory confusingly called `nvim`.
+  vim.pack.add { { src = gh 'catppuccin/nvim', name = 'catppuccin' } }
+  require('catppuccin').setup {
+    flavour = 'auto',
+    background = {
+      light = 'latte',
+      dark = 'macchiato',
+    },
     styles = {
-      comments = { italic = false }, -- Disable italics in comments
+      comments = {}, -- Disable italics in comments
     },
   }
 
   -- Load the colorscheme here.
-  -- Like many other themes, this one has different styles, and you could load
-  -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-  vim.cmd.colorscheme 'tokyonight-night'
+  vim.cmd.colorscheme 'catppuccin'
+
+  -- Follow the OS light/dark appearance setting.
+  -- On macOS this polls `defaults read -g AppleInterfaceStyle`.
+  vim.pack.add { gh 'f-person/auto-dark-mode.nvim' }
+  require('auto-dark-mode').setup {
+    set_dark_mode = function()
+      vim.o.background = 'dark'
+      vim.cmd.colorscheme 'catppuccin'
+    end,
+    set_light_mode = function()
+      vim.o.background = 'light'
+      vim.cmd.colorscheme 'catppuccin'
+    end,
+    update_interval = 3000,
+    fallback = 'dark',
+  }
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
@@ -905,7 +929,7 @@ do
     appearance = {
       -- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
       -- Adjusts spacing to ensure icons are aligned
-      nerd_font_variant = 'mono',
+      nerd_font_variant = 'normal',
     },
 
     completion = {
