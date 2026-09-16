@@ -325,6 +325,15 @@ end
 ---@return string
 local function gh(repo) return 'https://github.com/' .. repo end
 
+--- Detect Termux (Neovim running under the Termux app on Android). Mason has no
+--- prebuilt packages for that platform, so a few tools have to be skipped there.
+---@return boolean
+local function is_termux()
+  return vim.env.TERMUX_VERSION ~= nil
+    or (vim.env.PREFIX or ''):find('com.termux', 1, true) ~= nil
+    or vim.uv.fs_stat '/data/data/com.termux/files/usr' ~= nil
+end
+
 -- ============================================================
 -- SECTION 4: UI / CORE UX PLUGINS
 -- guess-indent, gitsigns, which-key, colorscheme, todo-comments, mini modules
@@ -802,6 +811,11 @@ do
       },
     },
   }
+
+  -- Mason ships no stylua build for Android/aarch64, so on Termux the install
+  -- fails on every startup. Dropping it from `servers` skips both the install
+  -- and the `vim.lsp.enable` below; Lua files just stay unformatted there.
+  if is_termux() then servers.stylua = nil end
 
   vim.pack.add {
     gh 'neovim/nvim-lspconfig',
