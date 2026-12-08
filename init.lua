@@ -1052,6 +1052,13 @@ do
       end
     end,
   })
+
+  -- [[ render-markdown.nvim ]]
+  --  Renders markdown in the buffer (headings, lists, code blocks, tables, ...).
+  --  Uses the `markdown` / `markdown_inline` parsers installed above and `mini.icons` for icons.
+  --  Toggle with `:RenderMarkdown toggle`. See `:help render-markdown`
+  vim.pack.add { gh 'MeanderingProgrammer/render-markdown.nvim' }
+  require('render-markdown').setup {}
 end
 
 -- ============================================================
